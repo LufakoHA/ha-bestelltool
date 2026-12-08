@@ -1,0 +1,243 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Set up Bestelltool",
+        "description": "Enter the URL and API token of your Bestelltool server. This integration only works with a running Bestelltool server.",
+        "data": {
+          "url": "Server URL",
+          "token": "API token"
+        },
+        "data_description": {
+          "url": "Base URL without /api/v1, for example http://bestelltool.local:3003",
+          "token": "Token from the Bestelltool settings with read access to status, orders, positions, payments and queue"
+        }
+      }
+    },
+    "error": {
+      "invalid_url": "The URL is invalid. It must start with http:// or https://.",
+      "invalid_auth": "The Bestelltool server rejected the API token.",
+      "cannot_connect": "The Bestelltool server cannot be reached. Check the URL, network and HTTP access.",
+      "unknown": "Unexpected error while connecting to the Bestelltool server."
+    },
+    "abort": {
+      "already_configured": "This Bestelltool server is already configured."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Change Bestelltool connection",
+        "description": "Update the URL and API token of the Bestelltool server.",
+        "data": {
+          "url": "Server URL",
+          "token": "API token"
+        },
+        "data_description": {
+          "url": "Base URL without /api/v1",
+          "token": "API token from the Bestelltool settings"
+        }
+      }
+    },
+    "error": {
+      "invalid_url": "The URL is invalid. It must start with http:// or https://.",
+      "invalid_auth": "The Bestelltool server rejected the API token.",
+      "cannot_connect": "The Bestelltool server cannot be reached. Check the URL, network and HTTP access.",
+      "unknown": "Unexpected error while connecting to the Bestelltool server."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "open_orders": {
+        "name": "Open orders"
+      },
+      "pending_approvals": {
+        "name": "Pending approvals"
+      },
+      "open_amount": {
+        "name": "Open amount"
+      },
+      "next_due_date": {
+        "name": "Next due date"
+      },
+      "current_print": {
+        "name": "Current print"
+      },
+      "filament_warnings": {
+        "name": "Filament warnings"
+      },
+      "short_filaments": {
+        "name": "Short filaments"
+      }
+    },
+    "button": {
+      "start_next_print": {
+        "name": "Start next print"
+      }
+    }
+  },
+  "services": {
+    "approve_order": {
+      "name": "Approve order",
+      "description": "Approve an order and set its order type and payment mode.",
+      "fields": {
+        "order_id": {
+          "name": "Order ID",
+          "description": "ID of the order to approve."
+        },
+        "order_type": {
+          "name": "Order type",
+          "description": "Friends and family or Standard. The API value for Standard is commercial."
+        },
+        "payment_mode": {
+          "name": "Payment mode",
+          "description": "Payment after printing or prepayment."
+        }
+      }
+    },
+    "reject_order": {
+      "name": "Reject order",
+      "description": "Reject an order with a reason.",
+      "fields": {
+        "order_id": {
+          "name": "Order ID",
+          "description": "ID of the order to reject."
+        },
+        "reason": {
+          "name": "Reason",
+          "description": "Reason for rejecting the order."
+        }
+      }
+    },
+    "advance_order_status": {
+      "name": "Advance order status",
+      "description": "Advance an order to its next status. Order type and payment mode can be set at the same time.",
+      "fields": {
+        "order_id": {
+          "name": "Order ID",
+          "description": "ID of the order."
+        },
+        "order_type": {
+          "name": "Order type",
+          "description": "Optional. Friends and family or Standard. Without a selection the order type is unchanged."
+        },
+        "payment_mode": {
+          "name": "Payment mode",
+          "description": "Optional. Without a selection the payment mode is unchanged."
+        },
+        "note": {
+          "name": "Note",
+          "description": "Optional note for the status change."
+        }
+      }
+    },
+    "advance_position_status": {
+      "name": "Advance position status",
+      "description": "Advance a position to its next status. An arbitrary status value cannot be set.",
+      "fields": {
+        "position_id": {
+          "name": "Position ID",
+          "description": "ID of the position."
+        },
+        "force": {
+          "name": "Force",
+          "description": "Apply the status change even if the Bestelltool server would normally reject it."
+        },
+        "note": {
+          "name": "Note",
+          "description": "Optional note for the status change."
+        },
+        "grams_actual": {
+          "name": "Filament used in grams",
+          "description": "Optional actual amount of filament used."
+        },
+        "minutes_actual": {
+          "name": "Duration in minutes",
+          "description": "Optional actual print duration."
+        }
+      }
+    },
+    "cancel_order": {
+      "name": "Cancel order",
+      "description": "Warning, destructive: cancels the order permanently. This cannot be undone.",
+      "fields": {
+        "order_id": {
+          "name": "Order ID",
+          "description": "ID of the order to cancel."
+        },
+        "reason": {
+          "name": "Reason",
+          "description": "Optional reason for cancelling the order."
+        }
+      }
+    },
+    "mark_paid": {
+      "name": "Mark order as paid",
+      "description": "Record a payment. Without an amount, the remaining customer total is paid.",
+      "fields": {
+        "order_id": {
+          "name": "Order ID",
+          "description": "ID of the order."
+        },
+        "amount_cents": {
+          "name": "Amount in cents",
+          "description": "Optional payment amount in cents. Defaults to the outstanding amount."
+        },
+        "method": {
+          "name": "Payment method",
+          "description": "For example cash, bank transfer or PayPal."
+        }
+      }
+    },
+    "reorder_queue": {
+      "name": "Reorder queue",
+      "description": "Set the order of positions in the print queue.",
+      "fields": {
+        "position_ids": {
+          "name": "Position IDs",
+          "description": "Ordered list of position IDs."
+        }
+      }
+    },
+    "print_started": {
+      "name": "Report print start",
+      "description": "Tell the Bestelltool server that a print has started.",
+      "fields": {
+        "position_id": {
+          "name": "Position ID",
+          "description": "Optional ID of the printed position."
+        },
+        "note": {
+          "name": "Note",
+          "description": "Optional note for the print start."
+        }
+      }
+    },
+    "print_ended": {
+      "name": "Report print end",
+      "description": "Tell the Bestelltool server that a print has ended.",
+      "fields": {
+        "position_id": {
+          "name": "Position ID",
+          "description": "Optional ID of the printed position."
+        },
+        "success": {
+          "name": "Successful",
+          "description": "Whether the print completed successfully."
+        },
+        "grams_actual": {
+          "name": "Filament used in grams",
+          "description": "Actual amount of filament used."
+        },
+        "minutes_actual": {
+          "name": "Duration in minutes",
+          "description": "Actual print duration in minutes."
+        },
+        "note": {
+          "name": "Note",
+          "description": "Optional note for the print end."
+        }
+      }
+    }
+  }
+}

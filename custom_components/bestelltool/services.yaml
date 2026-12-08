@@ -1,0 +1,254 @@
+approve_order:
+  name: Auftrag freigeben
+  description: Gibt einen Auftrag frei und legt Auftragsart und Zahlungsart fest.
+  fields:
+    order_id:
+      name: Auftrags-ID
+      description: ID des freizugebenden Auftrags.
+      required: true
+      selector:
+        number:
+          min: 1
+          mode: box
+    order_type:
+      name: Auftragsart
+      description: Freunde und Familie oder Standard. Der API-Wert für Standard ist commercial.
+      required: true
+      selector:
+        select:
+          options:
+            - value: friends_family
+              label: Freunde & Familie
+            - value: commercial
+              label: Standard
+    payment_mode:
+      name: Zahlungsart
+      description: Zahlung nach dem Druck oder Vorkasse.
+      required: true
+      selector:
+        select:
+          options:
+            - value: after_print
+              label: Nach dem Druck
+            - value: prepay
+              label: Vorkasse
+
+reject_order:
+  name: Auftrag ablehnen
+  description: Lehnt einen Auftrag mit Begründung ab.
+  fields:
+    order_id:
+      name: Auftrags-ID
+      description: ID des abzulehnenden Auftrags.
+      required: true
+      selector:
+        number:
+          min: 1
+          mode: box
+    reason:
+      name: Begründung
+      description: Grund für die Ablehnung.
+      required: true
+      selector:
+        text:
+          multiline: true
+
+advance_order_status:
+  name: Auftragsstatus weiterschalten
+  description: Schaltet einen Auftrag in den nächsten Status. Auftragsart und Zahlungsart können dabei gesetzt werden.
+  fields:
+    order_id:
+      name: Auftrags-ID
+      description: ID des Auftrags.
+      required: true
+      selector:
+        number:
+          min: 1
+          mode: box
+    order_type:
+      name: Auftragsart
+      description: Optional. Freunde und Familie oder Standard. Ohne Auswahl bleibt die Auftragsart unverändert.
+      selector:
+        select:
+          options:
+            - value: friends_family
+              label: Freunde & Familie
+            - value: commercial
+              label: Standard
+    payment_mode:
+      name: Zahlungsart
+      description: Optional. Ohne Auswahl bleibt die Zahlungsart unverändert.
+      selector:
+        select:
+          options:
+            - value: after_print
+              label: Nach dem Druck
+            - value: prepay
+              label: Vorkasse
+    note:
+      name: Notiz
+      description: Optionale Notiz zum Statuswechsel.
+      selector:
+        text:
+          multiline: true
+
+advance_position_status:
+  name: Positionsstatus weiterschalten
+  description: Schaltet eine Position in den nächsten Status. Ein freier Statuswert kann nicht gesetzt werden.
+  fields:
+    position_id:
+      name: Positions-ID
+      description: ID der Position.
+      required: true
+      selector:
+        number:
+          min: 1
+          mode: box
+    force:
+      name: Erzwingen
+      description: Statuswechsel auch dann ausführen, wenn der Server ihn normalerweise nicht erlaubt.
+      default: false
+      selector:
+        boolean:
+    note:
+      name: Notiz
+      description: Optionale Notiz zum Statuswechsel.
+      selector:
+        text:
+          multiline: true
+    grams_actual:
+      name: Verbrauchtes Filament in Gramm
+      description: Optionaler tatsächlicher Filamentverbrauch.
+      selector:
+        number:
+          min: 0
+          max: 100000
+          step: 0.1
+          mode: box
+          unit_of_measurement: g
+    minutes_actual:
+      name: Druckdauer in Minuten
+      description: Optionale tatsächliche Druckdauer.
+      selector:
+        number:
+          min: 0
+          max: 100000
+          mode: box
+          unit_of_measurement: min
+
+cancel_order:
+  name: Auftrag stornieren
+  description: "Achtung, destruktiv: Storniert den Auftrag endgültig. Dieser Schritt kann nicht rückgängig gemacht werden."
+  fields:
+    order_id:
+      name: Auftrags-ID
+      description: ID des zu stornierenden Auftrags.
+      required: true
+      selector:
+        number:
+          min: 1
+          mode: box
+    reason:
+      name: Grund
+      description: Optionaler Grund für die Stornierung.
+      selector:
+        text:
+          multiline: true
+
+mark_paid:
+  name: Auftrag als bezahlt markieren
+  description: Erfasst eine Zahlung. Ohne Betrag wird der verbleibende Kundengesamtbetrag beglichen.
+  fields:
+    order_id:
+      name: Auftrags-ID
+      description: ID des Auftrags.
+      required: true
+      selector:
+        number:
+          min: 1
+          mode: box
+    amount_cents:
+      name: Betrag in Cent
+      description: Optionaler Zahlbetrag in Cent. Ohne Angabe wird der offene Restbetrag verwendet.
+      selector:
+        number:
+          min: 1
+          mode: box
+    method:
+      name: Zahlungsmethode
+      description: Zum Beispiel bar, Überweisung oder PayPal.
+      default: manual
+      selector:
+        text:
+
+reorder_queue:
+  name: Warteschlange sortieren
+  description: Legt die Reihenfolge der Positionen in der Druckwarteschlange fest.
+  fields:
+    position_ids:
+      name: Positions-IDs
+      description: Geordnete Liste der Positions-IDs, zum Beispiel [12, 8, 15].
+      required: true
+      selector:
+        object:
+
+print_started:
+  name: Druckstart melden
+  description: Meldet dem Bestelltool-Server, dass ein Druck gestartet wurde.
+  fields:
+    position_id:
+      name: Positions-ID
+      description: Optionale ID der gedruckten Position.
+      selector:
+        number:
+          min: 1
+          mode: box
+    note:
+      name: Notiz
+      description: Optionale Notiz zum Druckstart.
+      selector:
+        text:
+          multiline: true
+
+print_ended:
+  name: Druckende melden
+  description: Meldet dem Bestelltool-Server, dass ein Druck beendet wurde.
+  fields:
+    position_id:
+      name: Positions-ID
+      description: Optionale ID der gedruckten Position.
+      selector:
+        number:
+          min: 1
+          mode: box
+    success:
+      name: Erfolgreich
+      description: Ob der Druck erfolgreich abgeschlossen wurde.
+      default: true
+      selector:
+        boolean:
+    grams_actual:
+      name: Verbrauchtes Filament in Gramm
+      description: Tatsächlich verbrauchte Filamentmenge.
+      selector:
+        number:
+          min: 0
+          max: 100000
+          step: 0.1
+          mode: box
+          unit_of_measurement: g
+    minutes_actual:
+      name: Druckdauer in Minuten
+      description: Tatsächliche Druckdauer in Minuten.
+      selector:
+        number:
+          min: 0
+          max: 100000
+          mode: box
+          unit_of_measurement: min
+    note:
+      name: Notiz
+      description: Optionale Notiz zum Druckende.
+      selector:
+        text:
+          multiline: true

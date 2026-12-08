@@ -1,0 +1,14 @@
+{
+  "domain": "bestelltool",
+  "name": "Bestelltool",
+  "codeowners": ["@LufakoHA"],
+  "config_flow": true,
+  "dependencies": ["webhook"],
+  "documentation": "https://github.com/LufakoHA/ha-bestelltool",
+  "integration_type": "hub",
+  "iot_class": "local_polling",
+  "issue_tracker": "https://github.com/LufakoHA/ha-bestelltool/issues",
+  "loggers": ["custom_components.bestelltool"],
+  "requirements": [],
+  "version": "0.1.0"
+}

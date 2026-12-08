@@ -1,0 +1,243 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Bestelltool einrichten",
+        "description": "URL und API-Token des Bestelltool-Servers eingeben. Die Integration funktioniert nur mit einem laufenden Bestelltool-Server.",
+        "data": {
+          "url": "Server-URL",
+          "token": "API-Token"
+        },
+        "data_description": {
+          "url": "Basis-URL ohne /api/v1, zum Beispiel http://bestelltool.local:3003",
+          "token": "Token aus den Bestelltool-Einstellungen mit Lesezugriff auf Status, Aufträge, Positionen, Zahlungen und Warteschlange"
+        }
+      }
+    },
+    "error": {
+      "invalid_url": "Die URL ist ungültig. Sie muss mit http:// oder https:// beginnen.",
+      "invalid_auth": "Der API-Token wurde vom Bestelltool-Server abgelehnt.",
+      "cannot_connect": "Der Bestelltool-Server ist nicht erreichbar. URL, Netzwerk und HTTP-Zugriff prüfen.",
+      "unknown": "Unerwarteter Fehler bei der Verbindung zum Bestelltool-Server."
+    },
+    "abort": {
+      "already_configured": "Dieser Bestelltool-Server ist bereits eingerichtet."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Bestelltool-Verbindung ändern",
+        "description": "URL und API-Token des Bestelltool-Servers aktualisieren.",
+        "data": {
+          "url": "Server-URL",
+          "token": "API-Token"
+        },
+        "data_description": {
+          "url": "Basis-URL ohne /api/v1",
+          "token": "API-Token aus den Bestelltool-Einstellungen"
+        }
+      }
+    },
+    "error": {
+      "invalid_url": "Die URL ist ungültig. Sie muss mit http:// oder https:// beginnen.",
+      "invalid_auth": "Der API-Token wurde vom Bestelltool-Server abgelehnt.",
+      "cannot_connect": "Der Bestelltool-Server ist nicht erreichbar. URL, Netzwerk und HTTP-Zugriff prüfen.",
+      "unknown": "Unerwarteter Fehler bei der Verbindung zum Bestelltool-Server."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "open_orders": {
+        "name": "Offene Aufträge"
+      },
+      "pending_approvals": {
+        "name": "Wartende Freigaben"
+      },
+      "open_amount": {
+        "name": "Offener Betrag"
+      },
+      "next_due_date": {
+        "name": "Nächster Wunschtermin"
+      },
+      "current_print": {
+        "name": "Aktueller Druck"
+      },
+      "filament_warnings": {
+        "name": "Filament-Warnungen"
+      },
+      "short_filaments": {
+        "name": "Knappe Filamente"
+      }
+    },
+    "button": {
+      "start_next_print": {
+        "name": "Nächsten Druck starten"
+      }
+    }
+  },
+  "services": {
+    "approve_order": {
+      "name": "Auftrag freigeben",
+      "description": "Gibt einen Auftrag frei und legt Auftragsart und Zahlungsart fest.",
+      "fields": {
+        "order_id": {
+          "name": "Auftrags-ID",
+          "description": "ID des freizugebenden Auftrags."
+        },
+        "order_type": {
+          "name": "Auftragsart",
+          "description": "Freunde und Familie oder Standard. Der API-Wert für Standard ist commercial."
+        },
+        "payment_mode": {
+          "name": "Zahlungsart",
+          "description": "Zahlung nach dem Druck oder Vorkasse."
+        }
+      }
+    },
+    "reject_order": {
+      "name": "Auftrag ablehnen",
+      "description": "Lehnt einen Auftrag mit Begründung ab.",
+      "fields": {
+        "order_id": {
+          "name": "Auftrags-ID",
+          "description": "ID des abzulehnenden Auftrags."
+        },
+        "reason": {
+          "name": "Begründung",
+          "description": "Grund für die Ablehnung."
+        }
+      }
+    },
+    "advance_order_status": {
+      "name": "Auftragsstatus weiterschalten",
+      "description": "Schaltet einen Auftrag in den nächsten Status. Auftragsart und Zahlungsart können dabei gesetzt werden.",
+      "fields": {
+        "order_id": {
+          "name": "Auftrags-ID",
+          "description": "ID des Auftrags."
+        },
+        "order_type": {
+          "name": "Auftragsart",
+          "description": "Optional. Freunde und Familie oder Standard. Ohne Auswahl bleibt die Auftragsart unverändert."
+        },
+        "payment_mode": {
+          "name": "Zahlungsart",
+          "description": "Optional. Ohne Auswahl bleibt die Zahlungsart unverändert."
+        },
+        "note": {
+          "name": "Notiz",
+          "description": "Optionale Notiz zum Statuswechsel."
+        }
+      }
+    },
+    "advance_position_status": {
+      "name": "Positionsstatus weiterschalten",
+      "description": "Schaltet eine Position in den nächsten Status. Ein freier Statuswert kann nicht gesetzt werden.",
+      "fields": {
+        "position_id": {
+          "name": "Positions-ID",
+          "description": "ID der Position."
+        },
+        "force": {
+          "name": "Erzwingen",
+          "description": "Statuswechsel auch dann ausführen, wenn der Bestelltool-Server ihn normalerweise nicht erlaubt."
+        },
+        "note": {
+          "name": "Notiz",
+          "description": "Optionale Notiz zum Statuswechsel."
+        },
+        "grams_actual": {
+          "name": "Verbrauchtes Filament in Gramm",
+          "description": "Optionaler tatsächlicher Filamentverbrauch."
+        },
+        "minutes_actual": {
+          "name": "Druckdauer in Minuten",
+          "description": "Optionale tatsächliche Druckdauer."
+        }
+      }
+    },
+    "cancel_order": {
+      "name": "Auftrag stornieren",
+      "description": "Achtung, destruktiv: Storniert den Auftrag endgültig. Dieser Schritt kann nicht rückgängig gemacht werden.",
+      "fields": {
+        "order_id": {
+          "name": "Auftrags-ID",
+          "description": "ID des zu stornierenden Auftrags."
+        },
+        "reason": {
+          "name": "Grund",
+          "description": "Optionaler Grund für die Stornierung."
+        }
+      }
+    },
+    "mark_paid": {
+      "name": "Auftrag als bezahlt markieren",
+      "description": "Erfasst eine Zahlung. Ohne Betrag wird der verbleibende Kundengesamtbetrag beglichen.",
+      "fields": {
+        "order_id": {
+          "name": "Auftrags-ID",
+          "description": "ID des Auftrags."
+        },
+        "amount_cents": {
+          "name": "Betrag in Cent",
+          "description": "Optimaler Zahlbetrag in Cent. Ohne Angabe wird der offene Restbetrag verwendet."
+        },
+        "method": {
+          "name": "Zahlungsmethode",
+          "description": "Zum Beispiel bar, Überweisung oder PayPal."
+        }
+      }
+    },
+    "reorder_queue": {
+      "name": "Warteschlange sortieren",
+      "description": "Legt die Reihenfolge der Positionen in der Druckwarteschlange fest.",
+      "fields": {
+        "position_ids": {
+          "name": "Positions-IDs",
+          "description": "Geordnete Liste der Positions-IDs."
+        }
+      }
+    },
+    "print_started": {
+      "name": "Druckstart melden",
+      "description": "Meldet dem Bestelltool-Server, dass ein Druck gestartet wurde.",
+      "fields": {
+        "position_id": {
+          "name": "Positions-ID",
+          "description": "Optionale ID der gedruckten Position."
+        },
+        "note": {
+          "name": "Notiz",
+          "description": "Optionale Notiz zum Druckstart."
+        }
+      }
+    },
+    "print_ended": {
+      "name": "Druckende melden",
+      "description": "Meldet dem Bestelltool-Server, dass ein Druck beendet wurde.",
+      "fields": {
+        "position_id": {
+          "name": "Positions-ID",
+          "description": "Optionale ID der gedruckten Position."
+        },
+        "success": {
+          "name": "Erfolgreich",
+          "description": "Ob der Druck erfolgreich abgeschlossen wurde."
+        },
+        "grams_actual": {
+          "name": "Verbrauchtes Filament in Gramm",
+          "description": "Tatsächlich verbrauchte Filamentmenge."
+        },
+        "minutes_actual": {
+          "name": "Druckdauer in Minuten",
+          "description": "Tatsächliche Druckdauer in Minuten."
+        },
+        "note": {
+          "name": "Notiz",
+          "description": "Optionale Notiz zum Druckende."
+        }
+      }
+    }
+  }
+}
