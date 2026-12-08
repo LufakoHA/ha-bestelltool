@@ -17,6 +17,16 @@ STATUS_URL = f"{TEST_URL}/api/v1/ha/status"
 WEBHOOK_URL = f"{TEST_URL}/api/v1/ha/webhook"
 
 
+@pytest.fixture(scope="session", autouse=True)
+def pycares_shutdown_thread():
+    """Start pycares' shutdown thread before HA snapshots test threads."""
+    import pycares
+
+    channel = pycares.Channel()
+    yield channel
+    channel.close()
+
+
 @pytest.fixture(autouse=True)
 def auto_enable_custom_integrations(enable_custom_integrations):
     """Enable loading of custom integrations in all tests."""
