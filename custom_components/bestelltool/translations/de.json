@@ -9,7 +9,7 @@
           "token": "API-Token"
         },
         "data_description": {
-          "url": "Basis-URL ohne /api/v1, zum Beispiel http://bestelltool.local:3003",
+          "url": "Basis-URL des Bestelltool-Servers",
           "token": "Token aus den Bestelltool-Einstellungen mit Lesezugriff auf Status, Aufträge, Positionen, Zahlungen und Warteschlange"
         }
       }

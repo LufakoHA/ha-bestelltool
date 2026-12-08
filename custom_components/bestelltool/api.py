@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-import json
+import json as jsonlib
 from typing import Any, Final, TypedDict
 from urllib.parse import urlsplit, urlunsplit
 
@@ -323,7 +323,7 @@ class BestelltoolApiClient:
                     return None
 
                 try:
-                    return json.loads(body)
+                    return jsonlib.loads(body)
                 except ValueError as err:
                     raise BestelltoolApiError(
                         response.status,
@@ -338,7 +338,7 @@ class BestelltoolApiClient:
 def _extract_error_message(body: str) -> str:
     """Extract a readable error message from an API response."""
     try:
-        payload = json.loads(body)
+        payload = jsonlib.loads(body)
     except ValueError:
         return body[:200] or "Unknown error"
 

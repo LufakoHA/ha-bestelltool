@@ -9,7 +9,7 @@
           "token": "API token"
         },
         "data_description": {
-          "url": "Base URL without /api/v1, for example http://bestelltool.local:3003",
+          "url": "Base URL of the Bestelltool server",
           "token": "Token from the Bestelltool settings with read access to status, orders, positions, payments and queue"
         }
       }

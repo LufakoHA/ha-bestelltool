@@ -1,6 +1,7 @@
 {
   "domain": "bestelltool",
   "name": "Bestelltool",
+  "categories": ["diy_makers"],
   "codeowners": ["@LufakoHA"],
   "config_flow": true,
   "dependencies": ["webhook"],
