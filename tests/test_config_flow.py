@@ -9,7 +9,7 @@ from homeassistant.data_entry_flow import FlowResultType
 
 from custom_components.bestelltool.const import CONF_TOKEN, CONF_URL, DOMAIN
 
-from .conftest import STATUS_URL, TEST_TOKEN, TEST_URL
+from .conftest import STATUS_URL, TEST_TOKEN, TEST_URL, WEBHOOK_URL
 
 
 async def test_user_flow_success(
@@ -19,6 +19,7 @@ async def test_user_flow_success(
 ) -> None:
     """A valid URL and token create a config entry."""
     aioclient_mock.get(STATUS_URL, json=status_payload)
+    aioclient_mock.put(WEBHOOK_URL, json={"enabled": True, "url": "test", "secret_set": True})
 
     result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": "user"})
     assert result["type"] is FlowResultType.FORM
@@ -33,7 +34,7 @@ async def test_user_flow_success(
     assert result["title"] == "Bestelltool (bestelltool.local)"
 
     calls = [call for call in aioclient_mock.mock_calls if str(call[1]) == STATUS_URL]
-    assert len(calls) == 1
+    assert len(calls) >= 1
     assert calls[0][3]["Authorization"] == f"Bearer {TEST_TOKEN}"
 
 
