@@ -1,4 +1,4 @@
-"""Config and options flow for the Bestelltool integration."""
+"""Config and options flow for the Workprint integration."""
 
 from __future__ import annotations
 
@@ -17,10 +17,10 @@ from homeassistant.helpers.selector import (
 )
 
 from .api import (
-    BestelltoolApiClient,
-    BestelltoolApiError,
-    BestelltoolAuthError,
-    BestelltoolConnectionError,
+    WorkprintApiClient,
+    WorkprintApiError,
+    WorkprintAuthError,
+    WorkprintConnectionError,
     normalize_base_url,
 )
 from .const import CONF_TOKEN, CONF_URL, DOMAIN, NAME
@@ -53,7 +53,7 @@ async def _async_validate_connection(
     url: str,
     token: str,
 ) -> str | None:
-    """Validate URL and token against the Bestelltool server.
+    """Validate URL and token against the Workprint server.
 
     Returns an error key for the form or None when the connection works.
     """
@@ -65,25 +65,25 @@ async def _async_validate_connection(
     if not token.strip():
         return "invalid_auth"
 
-    client = BestelltoolApiClient(
+    client = WorkprintApiClient(
         base_url=normalized_url,
         token=token,
         session=async_get_clientsession(hass),
     )
     try:
         await client.async_get_status()
-    except BestelltoolAuthError:
+    except WorkprintAuthError:
         return "invalid_auth"
-    except (BestelltoolConnectionError, BestelltoolApiError):
+    except (WorkprintConnectionError, WorkprintApiError):
         return "cannot_connect"
     except Exception:  # noqa: BLE001 - surfaced to the user as a generic error
-        _LOGGER.exception("Unexpected error while validating the Bestelltool server")
+        _LOGGER.exception("Unexpected error while validating the Workprint server")
         return "unknown"
     return None
 
 
-class BestelltoolConfigFlow(ConfigFlow, domain=DOMAIN):
-    """Handle the Bestelltool config flow."""
+class WorkprintConfigFlow(ConfigFlow, domain=DOMAIN):
+    """Handle the Workprint config flow."""
 
     VERSION = 1
 
@@ -123,12 +123,12 @@ class BestelltoolConfigFlow(ConfigFlow, domain=DOMAIN):
 
     @staticmethod
     @callback
-    def async_get_options_flow(config_entry: ConfigEntry) -> BestelltoolOptionsFlow:
+    def async_get_options_flow(config_entry: ConfigEntry) -> WorkprintOptionsFlow:
         """Return the options flow."""
-        return BestelltoolOptionsFlow()
+        return WorkprintOptionsFlow()
 
 
-class BestelltoolOptionsFlow(OptionsFlow):
+class WorkprintOptionsFlow(OptionsFlow):
     """Allow changing the server URL and API token later."""
 
     async def async_step_init(

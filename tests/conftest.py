@@ -1,4 +1,4 @@
-"""Shared fixtures for the Bestelltool tests."""
+"""Shared fixtures for the Workprint tests."""
 
 from __future__ import annotations
 
@@ -69,7 +69,7 @@ def mock_config_entry() -> MockConfigEntry:
     """Return a config entry for the test server."""
     return MockConfigEntry(
         domain=DOMAIN,
-        title="Bestelltool (bestelltool.local)",
+        title="Workprint (bestelltool.local)",
         data={CONF_URL: TEST_URL, CONF_TOKEN: TEST_TOKEN},
         unique_id=TEST_URL,
     )
@@ -82,7 +82,7 @@ async def setup_entry(
     mock_config_entry: MockConfigEntry,
     status_payload: dict[str, Any],
 ) -> MockConfigEntry:
-    """Set up the integration against a mocked Bestelltool server."""
+    """Set up the integration against a mocked Workprint server."""
     aioclient_mock.get(STATUS_URL, json=status_payload)
     aioclient_mock.put(WEBHOOK_URL, json={"ok": True})
 

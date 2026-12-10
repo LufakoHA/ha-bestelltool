@@ -1,4 +1,4 @@
-"""Coordinator and sensor tests for the Bestelltool integration."""
+"""Coordinator and sensor tests for the Workprint integration."""
 
 from __future__ import annotations
 

@@ -2,48 +2,48 @@
   "config": {
     "step": {
       "user": {
-        "title": "Bestelltool einrichten",
-        "description": "URL und API-Token des Bestelltool-Servers eingeben. Die Integration funktioniert nur mit einem laufenden Bestelltool-Server.",
+        "title": "Workprint einrichten",
+        "description": "URL und API-Token des Workprint-Servers eingeben. Die Integration funktioniert nur mit einem laufenden Workprint-Server.",
         "data": {
           "url": "Server-URL",
           "token": "API-Token"
         },
         "data_description": {
-          "url": "Basis-URL des Bestelltool-Servers",
-          "token": "Token aus den Bestelltool-Einstellungen mit Lesezugriff auf Status, Aufträge, Positionen, Zahlungen und Warteschlange"
+          "url": "Basis-URL des Workprint-Servers",
+          "token": "Token aus den Workprint-Einstellungen mit Lesezugriff auf Status, Aufträge, Positionen, Zahlungen und Warteschlange"
         }
       }
     },
     "error": {
       "invalid_url": "Die URL ist ungültig. Sie muss mit http:// oder https:// beginnen.",
-      "invalid_auth": "Der API-Token wurde vom Bestelltool-Server abgelehnt.",
-      "cannot_connect": "Der Bestelltool-Server ist nicht erreichbar. URL, Netzwerk und HTTP-Zugriff prüfen.",
-      "unknown": "Unerwarteter Fehler bei der Verbindung zum Bestelltool-Server."
+      "invalid_auth": "Der API-Token wurde vom Workprint-Server abgelehnt.",
+      "cannot_connect": "Der Workprint-Server ist nicht erreichbar. URL, Netzwerk und HTTP-Zugriff prüfen.",
+      "unknown": "Unerwarteter Fehler bei der Verbindung zum Workprint-Server."
     },
     "abort": {
-      "already_configured": "Dieser Bestelltool-Server ist bereits eingerichtet."
+      "already_configured": "Dieser Workprint-Server ist bereits eingerichtet."
     }
   },
   "options": {
     "step": {
       "init": {
-        "title": "Bestelltool-Verbindung ändern",
-        "description": "URL und API-Token des Bestelltool-Servers aktualisieren.",
+        "title": "Workprint-Verbindung ändern",
+        "description": "URL und API-Token des Workprint-Servers aktualisieren.",
         "data": {
           "url": "Server-URL",
           "token": "API-Token"
         },
         "data_description": {
           "url": "Basis-URL ohne /api/v1",
-          "token": "API-Token aus den Bestelltool-Einstellungen"
+          "token": "API-Token aus den Workprint-Einstellungen"
         }
       }
     },
     "error": {
       "invalid_url": "Die URL ist ungültig. Sie muss mit http:// oder https:// beginnen.",
-      "invalid_auth": "Der API-Token wurde vom Bestelltool-Server abgelehnt.",
-      "cannot_connect": "Der Bestelltool-Server ist nicht erreichbar. URL, Netzwerk und HTTP-Zugriff prüfen.",
-      "unknown": "Unerwarteter Fehler bei der Verbindung zum Bestelltool-Server."
+      "invalid_auth": "Der API-Token wurde vom Workprint-Server abgelehnt.",
+      "cannot_connect": "Der Workprint-Server ist nicht erreichbar. URL, Netzwerk und HTTP-Zugriff prüfen.",
+      "unknown": "Unerwarteter Fehler bei der Verbindung zum Workprint-Server."
     }
   },
   "entity": {
@@ -141,7 +141,7 @@
         },
         "force": {
           "name": "Erzwingen",
-          "description": "Statuswechsel auch dann ausführen, wenn der Bestelltool-Server ihn normalerweise nicht erlaubt."
+          "description": "Statuswechsel auch dann ausführen, wenn der Workprint-Server ihn normalerweise nicht erlaubt."
         },
         "note": {
           "name": "Notiz",
@@ -201,7 +201,7 @@
     },
     "print_started": {
       "name": "Druckstart melden",
-      "description": "Meldet dem Bestelltool-Server, dass ein Druck gestartet wurde.",
+      "description": "Meldet dem Workprint-Server, dass ein Druck gestartet wurde.",
       "fields": {
         "position_id": {
           "name": "Positions-ID",
@@ -215,7 +215,7 @@
     },
     "print_ended": {
       "name": "Druckende melden",
-      "description": "Meldet dem Bestelltool-Server, dass ein Druck beendet wurde.",
+      "description": "Meldet dem Workprint-Server, dass ein Druck beendet wurde.",
       "fields": {
         "position_id": {
           "name": "Positions-ID",

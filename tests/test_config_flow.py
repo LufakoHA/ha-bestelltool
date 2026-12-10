@@ -1,4 +1,4 @@
-"""Config flow tests for the Bestelltool integration."""
+"""Config flow tests for the Workprint integration."""
 
 from __future__ import annotations
 
@@ -31,7 +31,7 @@ async def test_user_flow_success(
 
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert result["data"] == {CONF_URL: TEST_URL, CONF_TOKEN: TEST_TOKEN}
-    assert result["title"] == "Bestelltool (bestelltool.local)"
+    assert result["title"] == "Workprint (bestelltool.local)"
 
     calls = [call for call in aioclient_mock.mock_calls if str(call[1]) == STATUS_URL]
     assert len(calls) >= 1

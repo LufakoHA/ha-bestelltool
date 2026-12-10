@@ -1,1 +1,1 @@
-"""Tests for the Bestelltool integration."""
+"""Tests for the Workprint integration."""

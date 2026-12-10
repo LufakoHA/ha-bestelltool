@@ -1,4 +1,4 @@
-"""Webhook tests for the Bestelltool integration."""
+"""Webhook tests for the Workprint integration."""
 
 from __future__ import annotations
 
@@ -12,7 +12,7 @@ from custom_components.bestelltool.const import DOMAIN
 
 
 def _signature(secret: str, body: bytes) -> str:
-    """Build the Bestelltool webhook signature."""
+    """Build the Workprint webhook signature."""
     digest = hmac.new(secret.encode("utf-8"), body, hashlib.sha256).hexdigest()
     return f"sha256={digest}"
 
@@ -36,8 +36,8 @@ async def test_webhook_rejects_bad_signature(
             f"/api/webhook/{runtime.webhook_id}",
             data=body,
             headers={
-                "X-Bestelltool-Event": "status_changed",
-                "X-Bestelltool-Signature": "sha256=deadbeef",
+                "X-Workprint-Event": "status_changed",
+                "X-Workprint-Signature": "sha256=deadbeef",
             },
         )
 
@@ -51,6 +51,35 @@ async def test_webhook_accepts_valid_signature(
     setup_entry,
 ) -> None:
     """A correctly signed webhook requests a coordinator refresh."""
+    runtime = hass.data[DOMAIN][setup_entry.entry_id]
+    client = await hass_client()
+    body = b'{"event":"status_changed"}'
+
+    with patch.object(
+        runtime.coordinator,
+        "async_request_refresh",
+        AsyncMock(),
+    ) as refresh:
+        response = await client.post(
+            f"/api/webhook/{runtime.webhook_id}",
+            data=body,
+            headers={
+                "X-Workprint-Event": "status_changed",
+                "X-Workprint-Signature": _signature(runtime.webhook_secret, body),
+            },
+        )
+        await hass.async_block_till_done()
+
+    assert response.status == 200
+    refresh.assert_awaited_once()
+
+
+async def test_webhook_accepts_the_legacy_header_names(
+    hass: HomeAssistant,
+    hass_client,
+    setup_entry,
+) -> None:
+    """Servers before the rename sent the old header names; both are valid."""
     runtime = hass.data[DOMAIN][setup_entry.entry_id]
     client = await hass_client()
     body = b'{"event":"status_changed"}'

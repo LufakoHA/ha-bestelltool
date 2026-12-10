@@ -1,4 +1,4 @@
-"""Set up the Bestelltool integration."""
+"""Set up the Workprint integration."""
 
 from __future__ import annotations
 
@@ -15,17 +15,17 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
-from .api import BestelltoolApiClient, BestelltoolError
+from .api import WorkprintApiClient, WorkprintError
 from .const import (
     CONF_TOKEN,
     CONF_URL,
     DOMAIN,
     NAME,
     PLATFORMS,
-    WEBHOOK_EVENT_HEADER,
-    WEBHOOK_SIGNATURE_HEADER,
+    WEBHOOK_EVENT_HEADERS,
+    WEBHOOK_SIGNATURE_HEADERS,
 )
-from .coordinator import BestelltoolCoordinator
+from .coordinator import WorkprintCoordinator
 from .services import async_setup_services
 
 _LOGGER = logging.getLogger(__name__)
@@ -34,31 +34,31 @@ CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
 
 @dataclass(slots=True)
-class BestelltoolRuntimeData:
+class WorkprintRuntimeData:
     """Runtime objects belonging to one config entry."""
 
-    client: BestelltoolApiClient
-    coordinator: BestelltoolCoordinator
+    client: WorkprintApiClient
+    coordinator: WorkprintCoordinator
     webhook_id: str
     webhook_secret: str
 
 
 async def async_setup(hass: HomeAssistant, config: dict) -> bool:
-    """Set up the Bestelltool integration and its actions."""
+    """Set up the Workprint integration and its actions."""
     hass.data.setdefault(DOMAIN, {})
     async_setup_services(hass)
     return True
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
-    """Set up Bestelltool from a config entry."""
+    """Set up Workprint from a config entry."""
     data = {**entry.data, **entry.options}
-    client = BestelltoolApiClient(
+    client = WorkprintApiClient(
         base_url=data[CONF_URL],
         token=data[CONF_TOKEN],
         session=async_get_clientsession(hass),
     )
-    coordinator = BestelltoolCoordinator(hass, entry, client)
+    coordinator = WorkprintCoordinator(hass, entry, client)
     await coordinator.async_config_entry_first_refresh()
 
     webhook_id = f"{DOMAIN}_{entry.entry_id}"
@@ -74,13 +74,13 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     try:
         webhook_url = webhook.async_generate_url(hass, webhook_id)
         await client.async_set_webhook(webhook_url, webhook_secret, True)
-    except BestelltoolError as err:
+    except WorkprintError as err:
         _LOGGER.warning(
-            "Could not register the Bestelltool webhook; polling remains active: %s",
+            "Could not register the Workprint webhook; polling remains active: %s",
             err,
         )
 
-    hass.data.setdefault(DOMAIN, {})[entry.entry_id] = BestelltoolRuntimeData(
+    hass.data.setdefault(DOMAIN, {})[entry.entry_id] = WorkprintRuntimeData(
         client=client,
         coordinator=coordinator,
         webhook_id=webhook_id,
@@ -101,18 +101,18 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
-    """Unload a Bestelltool config entry."""
+    """Unload a Workprint config entry."""
     unload_ok = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
     if not unload_ok:
         return False
 
-    runtime: BestelltoolRuntimeData | None = hass.data.get(DOMAIN, {}).pop(entry.entry_id, None)
+    runtime: WorkprintRuntimeData | None = hass.data.get(DOMAIN, {}).pop(entry.entry_id, None)
     if runtime is not None:
         webhook.async_unregister(hass, runtime.webhook_id)
         try:
             await runtime.client.async_set_webhook(None, None, False)
-        except BestelltoolError as err:
-            _LOGGER.warning("Could not disable the Bestelltool webhook: %s", err)
+        except WorkprintError as err:
+            _LOGGER.warning("Could not disable the Workprint webhook: %s", err)
         await runtime.coordinator.async_shutdown()
 
     return True
@@ -123,8 +123,18 @@ async def _async_reload_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
     await hass.config_entries.async_reload(entry.entry_id)
 
 
+def _first_header(headers, names: tuple[str, ...]) -> str:
+    """Return the first header value that is present."""
+
+    for name in names:
+        value = headers.get(name)
+        if value:
+            return value
+    return ""
+
+
 def _async_create_webhook_handler(
-    coordinator: BestelltoolCoordinator,
+    coordinator: WorkprintCoordinator,
     secret: str,
 ):
     """Create a signed webhook handler for one config entry."""
@@ -136,16 +146,16 @@ def _async_create_webhook_handler(
     ) -> web.Response:
         """Verify the signature and request a coordinator refresh."""
         body = await request.read()
-        signature = request.headers.get(WEBHOOK_SIGNATURE_HEADER, "")
+        signature = _first_header(request.headers, WEBHOOK_SIGNATURE_HEADERS)
         expected = "sha256=" + hmac.new(secret.encode("utf-8"), body, hashlib.sha256).hexdigest()
 
         if not signature or not hmac.compare_digest(signature, expected):
-            _LOGGER.warning("Rejected Bestelltool webhook with an invalid signature")
+            _LOGGER.warning("Rejected Workprint webhook with an invalid signature")
             return web.Response(status=401)
 
         _LOGGER.debug(
-            "Bestelltool webhook received: %s",
-            request.headers.get(WEBHOOK_EVENT_HEADER, "unknown"),
+            "Workprint webhook received: %s",
+            _first_header(request.headers, WEBHOOK_EVENT_HEADERS) or "unknown",
         )
         hass.async_create_task(
             coordinator.async_request_refresh(),

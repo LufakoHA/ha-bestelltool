@@ -1,4 +1,4 @@
-"""Shared entity base class for the Bestelltool integration."""
+"""Shared entity base class for the Workprint integration."""
 
 from __future__ import annotations
 
@@ -7,17 +7,17 @@ from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import DOMAIN, NAME
-from .coordinator import BestelltoolCoordinator
+from .coordinator import WorkprintCoordinator
 
 
-class BestelltoolEntity(CoordinatorEntity[BestelltoolCoordinator]):
-    """Base class for all Bestelltool entities."""
+class WorkprintEntity(CoordinatorEntity[WorkprintCoordinator]):
+    """Base class for all Workprint entities."""
 
     _attr_has_entity_name = True
 
     def __init__(
         self,
-        coordinator: BestelltoolCoordinator,
+        coordinator: WorkprintCoordinator,
         entry: ConfigEntry,
         unique_id_suffix: str,
     ) -> None:
@@ -28,7 +28,7 @@ class BestelltoolEntity(CoordinatorEntity[BestelltoolCoordinator]):
             identifiers={(DOMAIN, entry.entry_id)},
             name=NAME,
             manufacturer=NAME,
-            model="Bestelltool Server",
+            model="Workprint Server",
             entry_type=DeviceEntryType.SERVICE,
             configuration_url=coordinator.client.base_url,
         )

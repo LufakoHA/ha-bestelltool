@@ -1,4 +1,4 @@
-"""Sensor platform for the Bestelltool integration."""
+"""Sensor platform for the Workprint integration."""
 
 from __future__ import annotations
 
@@ -16,8 +16,8 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from .const import DOMAIN
-from .coordinator import BestelltoolCoordinator
-from .entity import BestelltoolEntity
+from .coordinator import WorkprintCoordinator
+from .entity import WorkprintEntity
 
 COUNT_SENSORS: tuple[SensorEntityDescription, ...] = (
     SensorEntityDescription(
@@ -46,29 +46,29 @@ async def async_setup_entry(
     entry: ConfigEntry,
     async_add_entities: AddEntitiesCallback,
 ) -> None:
-    """Set up Bestelltool sensors from a config entry."""
-    coordinator: BestelltoolCoordinator = hass.data[DOMAIN][entry.entry_id].coordinator
+    """Set up Workprint sensors from a config entry."""
+    coordinator: WorkprintCoordinator = hass.data[DOMAIN][entry.entry_id].coordinator
 
     async_add_entities(
         [
             *(
-                BestelltoolCountSensor(coordinator, entry, description)
+                WorkprintCountSensor(coordinator, entry, description)
                 for description in COUNT_SENSORS
             ),
-            BestelltoolOpenAmountSensor(coordinator, entry),
-            BestelltoolNextDueDateSensor(coordinator, entry),
-            BestelltoolCurrentPrintSensor(coordinator, entry),
-            BestelltoolFilamentWarningsSensor(coordinator, entry),
+            WorkprintOpenAmountSensor(coordinator, entry),
+            WorkprintNextDueDateSensor(coordinator, entry),
+            WorkprintCurrentPrintSensor(coordinator, entry),
+            WorkprintFilamentWarningsSensor(coordinator, entry),
         ]
     )
 
 
-class BestelltoolCountSensor(BestelltoolEntity, SensorEntity):
+class WorkprintCountSensor(WorkprintEntity, SensorEntity):
     """Sensor showing an integer counter from the status response."""
 
     def __init__(
         self,
-        coordinator: BestelltoolCoordinator,
+        coordinator: WorkprintCoordinator,
         entry: ConfigEntry,
         description: SensorEntityDescription,
     ) -> None:
@@ -84,7 +84,7 @@ class BestelltoolCountSensor(BestelltoolEntity, SensorEntity):
         return int(value) if value is not None else 0
 
 
-class BestelltoolOpenAmountSensor(BestelltoolEntity, SensorEntity):
+class WorkprintOpenAmountSensor(WorkprintEntity, SensorEntity):
     """Sensor showing the open amount in euro."""
 
     _attr_translation_key = "open_amount"
@@ -94,7 +94,7 @@ class BestelltoolOpenAmountSensor(BestelltoolEntity, SensorEntity):
 
     def __init__(
         self,
-        coordinator: BestelltoolCoordinator,
+        coordinator: WorkprintCoordinator,
         entry: ConfigEntry,
     ) -> None:
         """Initialize the sensor."""
@@ -107,7 +107,7 @@ class BestelltoolOpenAmountSensor(BestelltoolEntity, SensorEntity):
         return round(int(cents) / 100, 2)
 
 
-class BestelltoolNextDueDateSensor(BestelltoolEntity, SensorEntity):
+class WorkprintNextDueDateSensor(WorkprintEntity, SensorEntity):
     """Sensor showing the next requested due date."""
 
     _attr_translation_key = "next_due_date"
@@ -116,7 +116,7 @@ class BestelltoolNextDueDateSensor(BestelltoolEntity, SensorEntity):
 
     def __init__(
         self,
-        coordinator: BestelltoolCoordinator,
+        coordinator: WorkprintCoordinator,
         entry: ConfigEntry,
     ) -> None:
         """Initialize the sensor."""
@@ -134,7 +134,7 @@ class BestelltoolNextDueDateSensor(BestelltoolEntity, SensorEntity):
             return None
 
 
-class BestelltoolCurrentPrintSensor(BestelltoolEntity, SensorEntity):
+class WorkprintCurrentPrintSensor(WorkprintEntity, SensorEntity):
     """Sensor showing the currently running print."""
 
     _attr_translation_key = "current_print"
@@ -142,7 +142,7 @@ class BestelltoolCurrentPrintSensor(BestelltoolEntity, SensorEntity):
 
     def __init__(
         self,
-        coordinator: BestelltoolCoordinator,
+        coordinator: WorkprintCoordinator,
         entry: ConfigEntry,
     ) -> None:
         """Initialize the sensor."""
@@ -170,7 +170,7 @@ class BestelltoolCurrentPrintSensor(BestelltoolEntity, SensorEntity):
         }
 
 
-class BestelltoolFilamentWarningsSensor(BestelltoolEntity, SensorEntity):
+class WorkprintFilamentWarningsSensor(WorkprintEntity, SensorEntity):
     """Sensor showing the number of filament warnings."""
 
     _attr_translation_key = "filament_warnings"
@@ -179,7 +179,7 @@ class BestelltoolFilamentWarningsSensor(BestelltoolEntity, SensorEntity):
 
     def __init__(
         self,
-        coordinator: BestelltoolCoordinator,
+        coordinator: WorkprintCoordinator,
         entry: ConfigEntry,
     ) -> None:
         """Initialize the sensor."""

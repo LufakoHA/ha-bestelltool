@@ -194,7 +194,7 @@ reorder_queue:
 
 print_started:
   name: Druckstart melden
-  description: Meldet dem Bestelltool-Server, dass ein Druck gestartet wurde.
+  description: Meldet dem Workprint-Server, dass ein Druck gestartet wurde.
   fields:
     position_id:
       name: Positions-ID
@@ -212,7 +212,7 @@ print_started:
 
 print_ended:
   name: Druckende melden
-  description: Meldet dem Bestelltool-Server, dass ein Druck beendet wurde.
+  description: Meldet dem Workprint-Server, dass ein Druck beendet wurde.
   fields:
     position_id:
       name: Positions-ID

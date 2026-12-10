@@ -1,4 +1,4 @@
-"""Constants for the Bestelltool integration."""
+"""Constants for the Workprint integration."""
 
 from __future__ import annotations
 
@@ -8,7 +8,7 @@ from typing import Final
 from homeassistant.const import Platform
 
 DOMAIN: Final = "bestelltool"
-NAME: Final = "Bestelltool"
+NAME: Final = "Workprint"
 
 CONF_URL: Final = "url"
 CONF_TOKEN: Final = "token"
@@ -47,6 +47,13 @@ ORDER_TYPES: Final = ["friends_family", "commercial"]
 ORDER_TYPE_STANDARD_ALIAS: Final = "standard"
 PAYMENT_MODES: Final = ["after_print", "prepay"]
 
-# Webhook.
-WEBHOOK_SIGNATURE_HEADER: Final = "X-Bestelltool-Signature"
-WEBHOOK_EVENT_HEADER: Final = "X-Bestelltool-Event"
+# Webhook. The server sends both names since v1.7.1; the second one is the
+# spelling used before the product was renamed.
+WEBHOOK_SIGNATURE_HEADERS: Final = (
+    "X-Workprint-Signature",
+    "X-Bestelltool-Signature",
+)
+WEBHOOK_EVENT_HEADERS: Final = (
+    "X-Workprint-Event",
+    "X-Bestelltool-Event",
+)

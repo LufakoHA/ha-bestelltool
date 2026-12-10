@@ -1,4 +1,4 @@
-"""Async API client for the Bestelltool server."""
+"""Async API client for the Workprint server."""
 
 from __future__ import annotations
 
@@ -13,20 +13,20 @@ from .const import ORDER_TYPE_STANDARD_ALIAS
 REQUEST_TIMEOUT: Final = aiohttp.ClientTimeout(total=15)
 
 
-class BestelltoolError(Exception):
-    """Base exception for Bestelltool errors."""
+class WorkprintError(Exception):
+    """Base exception for Workprint errors."""
 
 
-class BestelltoolConnectionError(BestelltoolError):
-    """Raised when the Bestelltool server cannot be reached."""
+class WorkprintConnectionError(WorkprintError):
+    """Raised when the Workprint server cannot be reached."""
 
 
-class BestelltoolAuthError(BestelltoolError):
+class WorkprintAuthError(WorkprintError):
     """Raised when the API token is rejected."""
 
 
-class BestelltoolApiError(BestelltoolError):
-    """Raised when the Bestelltool server returns an error response."""
+class WorkprintApiError(WorkprintError):
+    """Raised when the Workprint server returns an error response."""
 
     def __init__(self, status: int, message: str) -> None:
         """Initialize the error."""
@@ -57,7 +57,7 @@ class FilamentWarning(TypedDict):
     remaining_grams: float
 
 
-class BestelltoolStatus(TypedDict):
+class WorkprintStatus(TypedDict):
     """Response of GET /api/v1/ha/status."""
 
     open_orders: int
@@ -71,7 +71,7 @@ class BestelltoolStatus(TypedDict):
 
 
 def normalize_base_url(value: str) -> str:
-    """Validate and normalize a Bestelltool base URL.
+    """Validate and normalize a Workprint base URL.
 
     A scheme is required. Trailing slashes, query strings and fragments are removed.
     """
@@ -103,8 +103,8 @@ def normalize_order_type(value: str | None) -> str | None:
     return value
 
 
-class BestelltoolApiClient:
-    """Small typed wrapper around the Bestelltool REST API."""
+class WorkprintApiClient:
+    """Small typed wrapper around the Workprint REST API."""
 
     def __init__(
         self,
@@ -122,7 +122,7 @@ class BestelltoolApiClient:
         """Return the normalized base URL."""
         return self._base_url
 
-    async def async_get_status(self) -> BestelltoolStatus:
+    async def async_get_status(self) -> WorkprintStatus:
         """Fetch the status summary."""
         return await self._async_request("GET", "/api/v1/ha/status")
 
@@ -165,7 +165,7 @@ class BestelltoolApiClient:
         secret: str | None,
         enabled: bool,
     ) -> dict[str, Any] | None:
-        """Register, update or disable the Bestelltool webhook."""
+        """Register, update or disable the Workprint webhook."""
         return await self._async_request(
             "PUT",
             "/api/v1/ha/webhook",
@@ -269,7 +269,7 @@ class BestelltoolApiClient:
             amount_cents = max(total_cents - paid_cents, 0)
 
         if amount_cents <= 0:
-            raise BestelltoolApiError(400, "No outstanding amount to pay")
+            raise WorkprintApiError(400, "No outstanding amount to pay")
 
         return await self._async_request(
             "POST",
@@ -313,9 +313,9 @@ class BestelltoolApiClient:
                 body = await response.text()
 
                 if response.status in {401, 403}:
-                    raise BestelltoolAuthError("API token was rejected")
+                    raise WorkprintAuthError("API token was rejected")
                 if response.status >= 400:
-                    raise BestelltoolApiError(
+                    raise WorkprintApiError(
                         response.status,
                         _extract_error_message(body),
                     )
@@ -325,14 +325,14 @@ class BestelltoolApiClient:
                 try:
                     return jsonlib.loads(body)
                 except ValueError as err:
-                    raise BestelltoolApiError(
+                    raise WorkprintApiError(
                         response.status,
                         "Server returned invalid JSON",
                     ) from err
         except TimeoutError as err:
-            raise BestelltoolConnectionError("Request to Bestelltool timed out") from err
+            raise WorkprintConnectionError("Request to Workprint timed out") from err
         except aiohttp.ClientError as err:
-            raise BestelltoolConnectionError(f"Could not connect to Bestelltool: {err}") from err
+            raise WorkprintConnectionError(f"Could not connect to Workprint: {err}") from err
 
 
 def _extract_error_message(body: str) -> str:

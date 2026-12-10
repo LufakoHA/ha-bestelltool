@@ -1,6 +1,6 @@
 {
   "domain": "bestelltool",
-  "name": "Bestelltool",
+  "name": "Workprint",
   "categories": ["diy_makers"],
   "codeowners": ["@LufakoHA"],
   "config_flow": true,
@@ -11,5 +11,5 @@
   "issue_tracker": "https://github.com/LufakoHA/ha-bestelltool/issues",
   "loggers": ["custom_components.bestelltool"],
   "requirements": [],
-  "version": "0.1.0"
+  "version": "0.1.1"
 }

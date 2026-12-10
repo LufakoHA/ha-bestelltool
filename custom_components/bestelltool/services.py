@@ -1,4 +1,4 @@
-"""Actions for the Bestelltool integration."""
+"""Actions for the Workprint integration."""
 
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ from homeassistant.core import HomeAssistant, ServiceCall
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import config_validation as cv
 
-from .api import BestelltoolAuthError, BestelltoolError
+from .api import WorkprintAuthError, WorkprintError
 from .const import (
     ATTR_AMOUNT_CENTS,
     ATTR_FORCE,
@@ -40,7 +40,7 @@ from .const import (
     SERVICE_REJECT_ORDER,
     SERVICE_REORDER_QUEUE,
 )
-from .coordinator import BestelltoolCoordinator
+from .coordinator import WorkprintCoordinator
 
 ORDER_TYPE_OPTIONS = [*ORDER_TYPES, ORDER_TYPE_STANDARD_ALIAS]
 
@@ -130,7 +130,7 @@ PRINT_ENDED_SCHEMA = vol.Schema(
 
 
 def async_setup_services(hass: HomeAssistant) -> None:
-    """Register the Bestelltool actions once per Home Assistant instance."""
+    """Register the Workprint actions once per Home Assistant instance."""
     services = (
         (
             SERVICE_APPROVE_ORDER,
@@ -189,11 +189,11 @@ def async_setup_services(hass: HomeAssistant) -> None:
             )
 
 
-def _async_get_coordinator(hass: HomeAssistant) -> BestelltoolCoordinator:
-    """Return the coordinator of the first configured Bestelltool instance."""
+def _async_get_coordinator(hass: HomeAssistant) -> WorkprintCoordinator:
+    """Return the coordinator of the first configured Workprint instance."""
     entries = hass.data.get(DOMAIN)
     if not entries:
-        raise HomeAssistantError("Bestelltool is not configured")
+        raise HomeAssistantError("Workprint is not configured")
     return next(iter(entries.values())).coordinator
 
 
@@ -201,10 +201,10 @@ async def _async_call(awaitable: Awaitable[Any]) -> None:
     """Await an API call and translate errors for Home Assistant."""
     try:
         await awaitable
-    except BestelltoolAuthError as err:
-        raise HomeAssistantError("Bestelltool rejected the API token") from err
-    except BestelltoolError as err:
-        raise HomeAssistantError(f"Bestelltool request failed: {err}") from err
+    except WorkprintAuthError as err:
+        raise HomeAssistantError("Workprint rejected the API token") from err
+    except WorkprintError as err:
+        raise HomeAssistantError(f"Workprint request failed: {err}") from err
 
 
 async def _async_handle_approve_order(hass: HomeAssistant, call: ServiceCall) -> None:

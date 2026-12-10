@@ -1,4 +1,4 @@
-"""Button platform for the Bestelltool integration."""
+"""Button platform for the Workprint integration."""
 
 from __future__ import annotations
 
@@ -8,10 +8,10 @@ from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
-from .api import BestelltoolError
+from .api import WorkprintError
 from .const import DOMAIN
-from .coordinator import BestelltoolCoordinator
-from .entity import BestelltoolEntity
+from .coordinator import WorkprintCoordinator
+from .entity import WorkprintEntity
 
 
 async def async_setup_entry(
@@ -19,12 +19,12 @@ async def async_setup_entry(
     entry: ConfigEntry,
     async_add_entities: AddEntitiesCallback,
 ) -> None:
-    """Set up the Bestelltool button."""
-    coordinator: BestelltoolCoordinator = hass.data[DOMAIN][entry.entry_id].coordinator
-    async_add_entities([BestelltoolStartNextPrintButton(coordinator, entry)])
+    """Set up the Workprint button."""
+    coordinator: WorkprintCoordinator = hass.data[DOMAIN][entry.entry_id].coordinator
+    async_add_entities([WorkprintStartNextPrintButton(coordinator, entry)])
 
 
-class BestelltoolStartNextPrintButton(BestelltoolEntity, ButtonEntity):
+class WorkprintStartNextPrintButton(WorkprintEntity, ButtonEntity):
     """Button that starts the next print in the queue."""
 
     _attr_translation_key = "start_next_print"
@@ -32,7 +32,7 @@ class BestelltoolStartNextPrintButton(BestelltoolEntity, ButtonEntity):
 
     def __init__(
         self,
-        coordinator: BestelltoolCoordinator,
+        coordinator: WorkprintCoordinator,
         entry: ConfigEntry,
     ) -> None:
         """Initialize the button."""
@@ -42,7 +42,7 @@ class BestelltoolStartNextPrintButton(BestelltoolEntity, ButtonEntity):
         """Start the next print."""
         try:
             await self.coordinator.client.async_start_next_print()
-        except BestelltoolError as err:
-            raise HomeAssistantError(f"Could not start the next Bestelltool print: {err}") from err
+        except WorkprintError as err:
+            raise HomeAssistantError(f"Could not start the next Workprint print: {err}") from err
 
         await self.coordinator.async_request_refresh()
